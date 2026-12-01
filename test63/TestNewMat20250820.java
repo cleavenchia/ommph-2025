@@ -1,0 +1,174 @@
+import com.comsol.model.*;
+import com.comsol.model.util.*;
+
+public class TestNewMat20250820 {
+    /**
+     * TestNanobeam03: to test 2 compts
+     * 
+     * to run
+     * 
+     */
+    
+    public static void main(String[] args) {
+        try {
+            long startTime = System.nanoTime();
+            // params
+            double a = 5.58E-7;
+            double w = 7.63E-7;
+            double hx = 1.90E-7;
+            double hy = 5.91E-7;
+            double th = 3.44E-7;
+            String xsect = "rect";
+            int ntot = 18;
+            int ndef = 8;
+            int holeatctr = 1;
+            double maxdef = 0.2044;
+            double oblong = 2.1528;
+            int tapern = 3;
+            double mechFreq = 8E9;
+            String basedir = "D:\\chiac\\testommph\\testNewMat20250820";
+            String basefmt = "omc%s_th%.0f_a%.0f_w%.0f_hx%.0f_hy%.0f_" + 
+                            "nt%d_nd%d_hc%d_md%.4f_ob%.4f_tn%d_" + 
+                            "wm%.2fGHz";
+            String basename = String.format(basefmt, 
+                                            xsect, th*1E9, a*1E9, w*1E9, hx*1E9, hy*1E9,
+                                            ntot, ndef, holeatctr, maxdef, oblong, tapern,
+                                            mechFreq*1E-9);
+            String outdir = basedir + "\\" + basename;
+
+            long tstartModel = System.nanoTime();
+            ModelUtil.initStandalone(false);
+            ModelUtil.clear();
+            // ModelUtil.showProgress(null);
+
+            Model model = ModelTools.initModel();
+            long tendModel = System.nanoTime();
+
+            // to replace with variables above
+            long tstartParams = System.nanoTime();
+            Params.setDefaultModelParams(model);
+            Params.setDiamondMaterialParams(model, 45);
+            Params.setGeom_a_w_hx_hy(model, a, w, hx, hy);
+            Params.setGeom_th(model, th);
+            Params.setGeom_ntot_ndef_holeatctr(model, ntot, ndef, holeatctr);
+            Params.setGeom_maxdef_oblong_taperfn(model, maxdef, oblong, tapern);
+            Params.setMecBCs(model, 1, 1, 1);
+            Params.setMec_neigs_freq(model, 10, mechFreq);
+            // Params.setOptBCs(model, -1, -1, 0);
+            // Params.setOpt_neigs_wvl(model, 1, 1550E-9);
+            long tendParams = System.nanoTime();
+            ModelTools.saveModel(model, basedir, basename+".mph");
+
+            long tstartGeom = System.nanoTime();
+            GeomNB.createWgHoleNB(model, "compt", "geom", true);
+            long tendGeom = System.nanoTime();
+
+            long tstartFullGeom = System.nanoTime();
+            FullCompt.createFullGeom(model, "compt1", "geom1");
+            long tendFullGeom = System.nanoTime();
+            
+            long tstartDefs = System.nanoTime();
+            Definitions.selectAllDomsBnds(model);
+            Definitions.selectNanobeamDomsBnds(model);
+            Definitions.selectCylDomsBnds(model);
+            
+            Definitions.genMecBCSelections(model);
+            // Definitions.genOptBCSelections(model);
+            // Definitions.genMovingBndsSelection(model);
+            Definitions.createOprs(model);
+            long tendDefs = System.nanoTime();
+            
+            long tstartFullCompt = System.nanoTime();
+            FullCompt.selectDoms(model, "compt1");
+            FullCompt.createGenExtOprs(model, "compt");
+            Mesh.addMesh(model, "compt1", 4);
+            FullCompt.createViews(model, "compt1", "geom1");
+            long tendFullCompt = System.nanoTime();
+            
+            long tstartMatPhys = System.nanoTime();
+            // Senyshyn et al., PRB 70, 214306 (2004)
+            // given: C11, C33, C12, C13, C16, C44, C66
+            // infer other values from diagrams for tetragonal (4,4,4m) in:
+            // https://gist.github.com/enikidis/5df03ac116308f853d8b54cf948d0b68
+            // https://www.researchgate.net/figure/The-patterns-of-elastic-stiffness-tensor-for-different-types-of-lattice-10_fig1_357543763
+            String[] CVo = {"143.87E9", "63.501E9", "56.170E9", "0", "0", "-16.355E9",
+                                        "143.87E9", "56.170E9", "0", "0", "16.355E9",
+                                                    "130.18E9", "0", "0", "0",
+                                                                "33.609E9", "0",        "0",
+                                                                            "33.609E9", "0",
+                                                                                        "45.073E9"};
+            Material.createNewMat(model, "CaWO4");
+            Material.setMatProp(model, "CaWO4", "def", "density", "6100");
+            Material.setAnisoMechProp(model, "CaWO4", CVo);
+            long tendMatPhys = System.nanoTime();
+            ModelTools.saveModel(model, basedir, basename+".mph");
+
+            // long tstartMesh = System.nanoTime();
+            // Mesh.addMesh(model, "compt", 5);
+            // long tendMesh = System.nanoTime();
+
+            // long tstartStudy = System.nanoTime();
+            // Study.eigStudy(model, "smech", "", true);
+            // // Study.eigStudy(model, "ewfd", "iterative", true);
+            // long tendStudy = System.nanoTime();
+            
+            ModelTools.saveModel(model, basedir, basename+".mph");
+
+            long endTime = System.nanoTime();
+            long duration = endTime - startTime;
+            // convert to min
+            double durMin = (double) Math.floor(duration*1E-9/60.0);
+            double durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("main finished running! Total runtime %.0f mins %.2f sec", durMin, durSec));
+
+            // report
+            duration = (tendModel-tstartModel);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Model: %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendParams-tstartParams);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Params: %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendGeom-tstartGeom);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Geom: %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendFullGeom-tstartFullGeom);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Full Compt(Geom): %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendDefs-tstartDefs);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Definitions: %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendFullCompt-tstartFullCompt);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Full Compt(Defs, Mesh, Views): %.0f mins %.2f sec", durMin, durSec));
+
+            duration = (tendMatPhys-tstartMatPhys);
+            durMin = (double) Math.floor(duration*1E-9/60.0);
+            durSec = (double) (duration*1E-9)%60;
+            System.out.println(String.format("- Material, Physics: %.0f mins %.2f sec", durMin, durSec));
+
+            
+
+
+            // System.out.println("main finished running!");
+            
+            System.exit(0);
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+            e.printStackTrace();
+        }
+        
+
+    }
+
+}

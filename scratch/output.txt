@@ -1,0 +1,37 @@
+Hello, Java file writing!
+Hello, Java file writing again!
+solveOpt = (Boolean) true
+neigs = (Integer) 10
+calcSiV = (Boolean) true
+plotOpt = (Boolean) true
+plotSiV = (Boolean) true
+mPltExprs = (String[]) [v, eYY]
+optBCy = (Integer) -1
+optBCx = (Integer) -1
+oblong = (Double) 2.153e+00
+optBCz = (Integer) 1
+hx = (Double) 1.900e-07
+mecBCy = (Integer) 1
+hy = (Double) 5.910e-07
+mecBCx = (Integer) 1
+mecBCz = (Integer) 1
+mechFreq = (Double) 8.000e+09
+ntot = (Integer) 18
+meshSize = (Integer) 4
+rxtal_deg = (Double) 4.500e+01
+calcGOM = (Boolean) true
+a = (Double) 5.580e-07
+tapern = (Integer) 3
+ndef = (Integer) 8
+pltSiVOris = (String[]) [111, m111]
+xsect = (String) rect
+maxdef = (Double) 2.044e-01
+optWvl = (Double) 1.550e-06
+neigsE = (Integer) 1
+th = (Double) 3.440e-07
+oPltExprs = (String[]) [normE, Ey, Ez]
+w = (Double) 7.630e-07
+solveMec = (Boolean) true
+holeatctr = (Integer) 1
+oSolvType = (String) iterative
+plotMec = (Boolean) true
