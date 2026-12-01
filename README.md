@@ -22,7 +22,7 @@ An OMC is a nanostructured beam (for example silicon, diamond or CaWO4) patterne
 
 | Requirement | Notes |
 |---|---|
-| COMSOL Multiphysics **6.2** | Developed against v6.2. `test63/` suggests some scripts were also used with 6.3. <!-- TODO: confirm which versions are supported --> |
+| COMSOL Multiphysics **6.2** | Developed against v6.2. In `test63/`, some scripts were also used with 6.3. <!-- TODO: confirm which versions are supported --> |
 | COMSOL licence with Java API access | The code calls `ModelUtil.initStandalone(false)`, so it runs COMSOL in standalone mode and needs no separate server. <!-- TODO: list the required licence and modules, e.g. for Electromagnetic Waves, Frequency Domain (ewfd) --> |
 | JDK | <!-- TODO: JDK version used; not recorded in the repo --> |
 | COMSOL API jars | The code needs the COMSOL `com.comsol.*` jars on the classpath. See below. |
